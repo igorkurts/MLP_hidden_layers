@@ -73,13 +73,13 @@ class MLPerceptron(object):
             self.Z[i] += np.dot( self.wbias[i],self.bias)
             # if it's not the last layer 
             if i<self.n -2:
-                self.O.append(activation_function(self.Z[i])) 
+                self.O.append(activation_function(self.Z[i], self.phi))
 
        # the last layer 
 
        # binary classification   
         if classification <=2 :    
-            self.O.append(activation_function(self.Z[self.n-2]))
+            self.O.append(activation_function(self.Z[self.n-2], self.phi, bipolar=True))
         # multiclass classification
         else: 
             self.O.append(self.softmax(self.Z[self.n-2]))
@@ -115,7 +115,8 @@ class MLPerceptron(object):
                 w_novo= self.w
                 for i in range(0,self.n - 1):
 
-                    delta.append( loss* activation_function(self.Z[self.n -2-i],self.phi, derivative=True)) 
+                    bipolar = i == 0 and self.sizes[-1] <= 2
+                    delta.append(loss * activation_function(self.Z[self.n -2-i], self.phi, derivative=True, bipolar=bipolar))
                     deltawbias.append(np.dot(self.bias,delta[i].T))
                     wbiasnovo[self.n -2 - i] += self.lr * deltawbias[i].T
                     deltaw.append( np.dot(self.O[self.n -2-i],delta[i].T) )

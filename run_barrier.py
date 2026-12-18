@@ -35,4 +35,5 @@ phi="tanh"
 resolution= 0.01
 N_runs= 100 # number of runs for histogram 
 
-import main_barrier 
+if __name__ == "__main__":
+    import main_barrier

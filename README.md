@@ -1,108 +1,82 @@
+# What do the hidden layers of a neural network do?
 
-![Project Image](project-image-url)
+A multilayer perceptron written from scratch in NumPy (forward pass, backpropagation and gradient descent, without any deep
+learning library), used to look inside the hidden layers while the network learns.
 
-> This is a ReadMe template to help save you time and effort.
+The idea, following Christopher Olah's post on [neural networks, manifolds and topology](http://colah.github.io/posts/2014-03-NN-Manifolds-Topology/):
+a network that separates two classes with a curved border deforms the input space so that, in the last hidden layer, the
+border becomes a straight line. With two nodes in the hidden layer, that deformation can be plotted directly.
 
----
+## The experiment
 
-### Table of Contents
-You're sections headers will be used to reference location of destination.
+Points on a regular grid in the plane are labelled by which side of a barrier function `f` they fall on: region A (red) below
+the curve, region B (blue) above it.
 
-- [Description](#description)
-- [How To Use](#how-to-use)
-- [A Simple Example](#a-simple-example)
-- [References](#references)
-- [License](#license)
+<p align="center"><img width="470" src="images/exnuvem.png"></p>
 
----
+The network is trained on that grid, and the code plots:
 
-## Description
+- the mean absolute prediction error and its scaled value per epoch;
+- the decision regions learned over the plane, with the true barrier drawn in green;
+- the **deformation**: each grid point mapped to the output of the hidden-layer nodes, coloured by the network's prediction;
+- the error when the test grid is refined step by step;
+- histograms of the trained weights over many runs with different seeds.
 
-This project aims to observe the behavior from hidden layers, how the neural network adapts to solve problems proposed. More specically how it "chooses" node weights and what properties results that characterize each layer. \
-Primarily a well-known example has been implemented, how classify handwritten numbers to typed numbers, in this kind of problem is necessary many nodes and layers this makes them difficult to observe the proprieties. \
-Because of this we will analyze the networks trained to binary classification problems. The network has to classify two regions A (red) and B
-(blue) separated by a barrier, where the barrier is given by a function, f. In that case topology techniques are used to obtain information on the deformations performed
-by the ANNs in the initial dataset. 
+## Example: `f(x) = |x|` with 2 hidden nodes
 
- <p align="center">
-    <img windth="470" src=images/exnuvem.png 
- <p >
-    
-## How To Use
+Network `[2, 2, 1]`, tanh activation, 1,000 epochs, learning rate 0.01, 1,000 training points on `[-1, 1]` and 1,000 test
+points on `[-5, 5]` (the defaults in `run_barrier.py`).
 
-#### Inputs
-    
-At main files you can edit all the parameters: \
-**Neural Network**: a vector representing number of nodes per layer, epochs, learning rate and activation function (sigmoid, hyperbolic tangent and sine). \
-**Training**: barrier function, training size and domain. \
-**Testing**: training size and domain. \
-**Graphic options**: resolution and number of runs.  
-    
-#### Outputs
- 
- For bouth main files: \
-   Loss function, fraction error, histogram weight. \
- Only for region classifier: \
-    Precision error, classified area, hidden layer deformation. 
-   
-#### Requirements
+The decision regions follow the V-shaped barrier:
 
-* Python 3.8 
-* Mlxtend
-* Mnist 
+<p align="center"><img width="470" src="images/classification.png"></p>
 
+The loss during training:
 
-## A Simple Example
+<p align="center"><img width="470" src="images/loss.png"></p>
 
-In theory the neural network transforms a nonlinear problem into a linear problem. Let's test f(x)=|x| as a barrier function with 2 nodes in the hidden layer:  
+In the space of the two hidden nodes, the V has become a straight line, so the output layer only has to solve a linear problem:
 
- <p align="center">
-    <img windth="470" src=images/classification.png 
- <p >
+<p align="center"><img width="300" src="images/def.png"></p>
 
-In this case, it is difficult to observe the network strategy with the histograms:
+The weight histograms, by contrast, do not make the network's strategy visible:
 
 <p float="center">
-  <img src="images/hist1.png" width="470" />
-  <img src="images/hist2.png" width="470" /> 
+  <img src="images/hist1.png" width="420" />
+  <img src="images/hist2.png" width="420" />
 </p>
 
-Notice that the hidden layer received a linear problem:
+## How the network is computed
 
- <p align="center">
-    <img windth="470" src=images/def.png 
- <p >
+`images/foward.png` and `images/backward.png` show the matrix notation used in `MLPerceptron.py` for the forward pass and for
+backpropagation.
 
-## References
-http://colah.github.io/posts/2014-03-NN-Manifolds-Topology/
----
+## Files
+
+| File | What it does |
+|---|---|
+| `MLPerceptron.py` | the network: weight initialisation, forward pass, backpropagation, prediction (sign for 2 classes, softmax for more) |
+| `activation_function.py` | tanh, sigmoid and sine, with their derivatives |
+| `set.py` | builds the labelled grid around the barrier function |
+| `run_barrier.py` | parameters of the barrier experiment (layer sizes, epochs, learning rate, barrier function, domains, activation) |
+| `main_barrier.py` | trains the network on the barrier problem and makes all the plots |
+| `pdr.py` | decision regions and hidden-layer deformation plots |
+| `error.py` | error as the test grid is refined |
+| `histogram.py` | weight histograms over many runs |
+| `run_number_reader.py`, `main_number_reader.py` | the same network on MNIST handwritten digits (10 output nodes with softmax) |
+
+## Running
+
+Python 3.8 or later, with `numpy`, `pandas`, `matplotlib`, `scipy` and `mlxtend` (for MNIST).
+
+```bash
+pip install numpy pandas matplotlib scipy mlxtend
+python main_barrier.py
+```
+
+Change the experiment in `run_barrier.py`. Hidden layers use the selected activation. For binary labels, the sigmoid output is
+scaled to the interval `[-1, 1]` so its sign corresponds to the predicted class.
 
 ## License
 
-MIT License
-
-Copyright (c) [2021] Igor Gusev 
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-[Back To The Top](#read-me-template)
-
----
-
-[Back To The Top](#read-me-template)
+MIT. Copyright (c) 2021 Igor Gusev.

@@ -1,8 +1,8 @@
 from activation_function import * 
 
 
-def precision(X ,y , w, wbias):
-    from main_barrier import f_barrier
+def precision(X ,y , w, wbias, phi="tanh"):
+    from run_barrier import f_barrier
     N= len(X[0:])
     bias= np.ones((1,N))
     n=len(w)
@@ -18,7 +18,7 @@ def precision(X ,y , w, wbias):
             
                 Z.append(np.dot(w[i],O[i]))
                 Z[i] += np.dot( wbias[i],bias)
-                O.append(activation_function(Z[i]))
+                O.append(activation_function(Z[i], phi, bipolar=i == n - 1))
 
             output=O[n]
             error= y- output          

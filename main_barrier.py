@@ -10,7 +10,7 @@ from set import *
 from activation_function import *
 from error import precision
 from histogram import *
-from run import * 
+from run_barrier import *
 
 
 ###################### NEURAL NETWORK EXECUTION #########################
@@ -31,7 +31,7 @@ ppn.training(X,y)
 # TRAINING PLOT   
 
 # LOSS FUNCTION
-plt.yscale(value='log')
+plt.yscale('log')
 plt.plot(range(1, len(ppn.loss_vector) + 1), ppn.loss_vector, marker='o')
 plt.title('Loss Function')
 plt.xlabel('Epochs')
@@ -58,7 +58,7 @@ plt.tight_layout()
 plt.show()
 
 
-erros= precision(X, y, ppn.w, ppn.wbias)
+erros= precision(X, y, ppn.w, ppn.wbias, phi)
 plt.title('Training classification resolution')
 plt.xlabel('Resolution')
 plt.ylabel('Error')
@@ -74,7 +74,7 @@ plt.tight_layout()
 plt.show()
 
 
-erros=  precision(X_test, y_test, ppn.w, ppn.wbias)
+erros=  precision(X_test, y_test, ppn.w, ppn.wbias, phi)
 plt.title('Test classification resolution ')
 plt.xlabel('Resolution')
 plt.ylabel('Error')

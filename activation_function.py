@@ -1,13 +1,17 @@
 import numpy as np
 
 
-def activation_function(x,phi="tanh", derivative=False ): 
+def activation_function(x,phi="tanh", derivative=False, bipolar=False):
     if phi=="tanh": 
         return tanh(x, derivative)
     if phi=="sin":
         return sin(x, derivative)
     if phi=="sig":
-        return sig(x,derivative)
+        value = sig(x, derivative)
+        if bipolar:
+            # The barrier experiment uses binary labels -1 and +1.
+            return 2 * value if derivative else 2 * value - 1
+        return value
 
 def tanh( x, derivative=False):
     t = (np.exp(x)-np.exp(-x))/(np.exp(x)+np.exp(-x))

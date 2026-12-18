@@ -54,7 +54,7 @@ def plot_deformation(X, y, classifier,  resolution=0.01):
     aux = df1.iloc[0:len(x1), [0, 1]].values
     
     for i in range(0 , classifier.sizes[1]-1): 
-        deform_x = activation_function(np.dot(classifier.w[0], aux.T)+classifier.wbias[0])
+        deform_x = activation_function(np.dot(classifier.w[0], aux.T)+classifier.wbias[0], classifier.phi)
         def_x1 = deform_x[i].reshape(xx.shape)
         def_x2 = deform_x[i+1].reshape(xx.shape)
 
